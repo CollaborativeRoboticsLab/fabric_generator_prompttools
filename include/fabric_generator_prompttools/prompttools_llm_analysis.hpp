@@ -46,9 +46,10 @@ public:
     embedding_service_name_ = node_->get_parameter(plugin_name_ + ".services.embedding").as_string();
     tokenize_service_name_ = node_->get_parameter(plugin_name_ + ".services.tokenize").as_string();
 
-    prompt_client_ = node_->create_client<Prompt>(prompt_service_name_);
-    embedding_client_ = node_->create_client<Embedding>(embedding_service_name_);
-    tokenize_client_ = node_->create_client<Tokenize>(tokenize_service_name_);
+    callback_group_ = node_->create_callback_group(rclcpp::CallbackGroupType::Reentrant);
+    prompt_client_ = node_->create_client<Prompt>(prompt_service_name_, rclcpp::ServicesQoS(), callback_group_);
+    embedding_client_ = node_->create_client<Embedding>(embedding_service_name_, rclcpp::ServicesQoS(), callback_group_);
+    tokenize_client_ = node_->create_client<Tokenize>(tokenize_service_name_, rclcpp::ServicesQoS(), callback_group_);
 
     waitForService(prompt_client_, prompt_service_name_);
     waitForService(embedding_client_, embedding_service_name_);
@@ -230,6 +231,7 @@ private:
   std::string prompt_service_name_;
   std::string embedding_service_name_;
   std::string tokenize_service_name_;
+  rclcpp::CallbackGroup::SharedPtr callback_group_;
   rclcpp::Client<Prompt>::SharedPtr prompt_client_;
   rclcpp::Client<Embedding>::SharedPtr embedding_client_;
   rclcpp::Client<Tokenize>::SharedPtr tokenize_client_;

@@ -55,4 +55,11 @@ install(DIRECTORY include/
 
 ament_export_include_directories(include)
 ament_export_libraries(${PROJECT_NAME})
+
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_llm_analysis_callbacks test/test_llm_analysis_callbacks.cpp)
+  ament_target_dependencies(test_llm_analysis_callbacks rclcpp prompt_msgs fabric_base)
+endif()
+
 ament_package()
